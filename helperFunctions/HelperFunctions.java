@@ -1,5 +1,8 @@
 package helperFunctions;
 
+import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 
 public class HelperFunctions {
@@ -63,5 +66,17 @@ public class HelperFunctions {
             System.out.println();
         }
         System.out.println();
+    }
+
+    public static String calculateMD5Hash(String data) {
+        try {
+            byte[] bytesOfMessage = data.getBytes(StandardCharsets.UTF_8);
+            byte[] theMD5digest = MessageDigest.getInstance("MD5").digest(bytesOfMessage);
+            BigInteger bigInt = new BigInteger(1, theMD5digest);
+            return String.format("%032x", bigInt);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 }

@@ -3,10 +3,10 @@ package year2015.day04;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.UnsupportedEncodingException;
-import java.math.BigInteger;
-import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Scanner;
+
+import helperFunctions.HelperFunctions;
 
 public class Part2 {
     public Part2() throws FileNotFoundException, NoSuchAlgorithmException, UnsupportedEncodingException {
@@ -17,11 +17,7 @@ public class Part2 {
         String hashText = "";
         while (32 - hashText.length() != 6) {
             i++;
-            byte[] bytesOfMessage = (key + "" + i).getBytes("UTF-8");
-
-            byte[] theMD5digest = MessageDigest.getInstance("MD5").digest(bytesOfMessage);
-            BigInteger bigInt = new BigInteger(1, theMD5digest);
-            hashText = bigInt.toString(16);
+            hashText = HelperFunctions.calculateMD5Hash(key + "" + i).replaceFirst("^0+", "");
         }
         System.out.println(i);
         myReader.close();
