@@ -1,21 +1,34 @@
+
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
 public class Main {
     public static void main(String[] args) {
-        if (args.length != 3) {
-            System.err.println("Wrong amount of arguments! Intended use:\njava Main [year] [day] [star]");
+        if (args.length != 2) {
+            System.err.println("Expected: Main [sourceFile] [workspaceFolder]");
             System.exit(1);
         }
-        String year = args[0];
-        String day = args[1];
-        String formattedDay = day.length() == 1 ? "0" + day : day;
-        String star = args[2];
-
-        String yearPath = "year" + year;
 
         try {
-            System.setProperty("user.dir", yearPath + "/day" + formattedDay);
-            Class<?> partClass = Class.forName(yearPath + ".day" + formattedDay + ".Part" + star);
+            Path sourceFile = Paths.get(args[0]).toAbsolutePath().normalize();
+            Path workspace = Paths.get(args[1]).toAbsolutePath().normalize();
+            String fileName = sourceFile.getFileName().toString();
+            if (fileName.equals("FolderAndFileGenerator.java")) {
+                System.out.println("Running FolderAndFileGenerator...");
+                FolderAndFileGenerator.main(new String[0]);
+                return;
+            }
+
+            String relativePath = workspace.relativize(sourceFile).toString();
+            String className = relativePath
+                    .replaceFirst("\\.java$", "")
+                    .replace('/', '.')
+                    .replace('\\', '.');
+            System.out.println("Running: " + className);
+            Class<?> partClass = Class.forName(className);
             partClass.getDeclaredConstructor().newInstance();
-        } catch (ReflectiveOperationException e) {
+
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }

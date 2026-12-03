@@ -14,13 +14,45 @@ import java.util.Scanner;
 
 public class FolderAndFileGenerator {
     public static void main(String[] args) throws IOException, URISyntaxException {
-        String year = "2026"; // Change year
-        String day = "2"; // Change day or leave blank for whole year
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.print("Year (default 2026): ");
+        String year = scanner.nextLine().trim();
+        if (year.isEmpty()) {
+            year = "2026";
+        }
+
+        System.out.print("Day (1-25, 0 for entire year): ");
+        String day = scanner.nextLine().trim();
+        scanner.close();
+
+        if (day.isEmpty()) {
+            System.out.println("No day specified. Exiting.");
+            return;
+        }
+
+        int dayNumber;
+        try {
+            dayNumber = Integer.parseInt(day);
+            int maxDay = Integer.parseInt(year) >= 2025 ? 12 : 25;
+
+            if (dayNumber < 0 || dayNumber > maxDay) {
+                System.out.println("Invalid day! Choose 0-" + maxDay);
+                return;
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid year or day!");
+            return;
+        }
+
         File yearDir = new File("year" + year);
         yearDir.mkdir();
+
         Path templatePath = Paths.get("fileTemplate");
 
-        createFiles(year, day, templatePath);
+        createFiles(year, dayNumber == 0 ? "" : day, templatePath);
+
+        System.out.println("Generation complete!");
     }
 
     private static void createFiles(String year, String day, Path templatePath) throws IOException, URISyntaxException {
